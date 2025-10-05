@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>عيد ميلاد سعيد 🎉</title>
+<style>
+:root {
+  --bg: #0b1020;
+  --card: #ffffff10;
+  --glass: rgba(255, 255, 255, 0.06);
+  --accent: #ff6b81;
+}
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto,
+    "Noto Sans Arabic", sans-serif;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #ffafcc 0%, #bde0fe 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Loading */
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0000, #0008);
+  backdrop-filter: blur(2px);
+  z-index: 40;
+}
+.balloons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.balloon {
+  width: 72px;
+  height: 96px;
+  border-radius: 60% 60% 50% 50%;
+  background: linear-gradient(180deg, var(--accent), #ff9db1);
+  position: relative;
+  animation: float 3s infinite ease-in-out;
+}
+.balloon:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 2px;
+  height: 14px;
+  background: #fff;
+  transform: translateX(-50%);
+}
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+h1 {
+  font-size: clamp(22px, 4vw, 44px);
+  margin: 14px 0;
+}
+
+/* Layout */
+.container {
+  width: min(1100px, 96vw);
+  padding: 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.02),
+    transparent
+  );
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+  overflow: hidden;
+}
+.top {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.cover {
+  width: 220px;
+  height: 220px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1b2a47, #3a1f3b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.main {
+  flex: 1;
+}
+p.lead { opacity: 0.9; }
+
+/* Countdown */
+.countdown {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
+}
+.countdown .block {
+  background: var(--glass);
+  padding: 12px;
+  border-radius: 10px;
+  min-width: 68px;
+  text-align: center;
+}
+.countdown .num {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+button.btn {
+  background: linear-gradient(90deg, var(--accent), #ff8da8);
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Gallery */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.gallery img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+}
+
+/* Messages */
+.notes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.heart-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 2px solid #fff3;
+  cursor: pointer;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+.modal .card {
+  background: #071026;
+  padding: 18px;
+  border-radius: 12px;
+  max-width: 90%;
+  max-height: 90%;
+  overflow: auto;
+}
+
+/* Image modal */
+#imageModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  cursor: pointer;
+}
+#imageModal img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 8px;
+}
+
+/* Game area */
+#game {
+  margin-top: 18px;
+  background: linear-gradient(180deg, #071226, #081628);
+  padding: 12px;
+  border-radius: 12px;
+  min-height: 120px;
+  position: relative;
+}
+.heart {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+/* Footer surprise */
+.surprise {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  align-items: center;
+}
+
+/* زر الرجوع */
+.back-btn {
+  background: #ff6b81;
+  color: white;
+  padding: 15px 30px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  transition: all 0.6s ease;
+  display: none;
+  opacity: 0;
+  transform: scale(0.8);
+}
+.back-btn.show {
+  display: inline-block;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .top { flex-direction: column; }
+  .cover { width: 180px; height: 180px; object-fit: cover; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="balloons">
+    <div class="balloon"></div>
+    <div class="balloon" style="animation-delay: 0.3s"></div>
+    <div class="balloon" style="animation-delay: 0.6s"></div>
+  </div>
+  <h1 id="loadingTitle">Happy Birthday!</h1>
+  <small>تم التحميل... افتح المفاجآت 🎁</small>
+</div>
+
+<div class="container">
+  <div class="top">
+    <div class="cover" id="cover"></div>
+    <div class="main">
+      <h1 id="greeting">عيد ميلاد سعيد!</h1>
+      <p class="lead" id="lead">عيد ميلا الطمطايه اللذيذة!</p>
+      <div class="countdown" id="countdown">
+        <div class="block"><div class="num" id="days">--</div><div>أيام</div></div>
+        <div class="block"><div class="num" id="hours">--</div><div>ساعات</div></div>
+        <div class="block"><div class="num" id="minutes">--</div><div>دقائق</div></div>
+        <div class="block"><div class="num" id="seconds">--</div><div>ثواني</div></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="playMusic">تشغيل/ايقاف الموسيقى</button>
+        <button class="btn" id="openNotes">رسائل مفاجئة</button>
+        <button class="btn" id="openVideo">عرض الفيديو</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="gallerySection">
+ 
+    <div class="gallery" id="gallery">
+      <img src="imag/photo_2025-09-28_01-31-02.jpg" alt="photo1" />
+      <img src="imag/photo_2025-10-05_21-39-08.jpg" alt="photo2" />
+      <img src="imag/صورة واتساب بتاريخ 2025-08-31 في 00.35.50_02c4f100.jpg" alt="photo3" />
+    </div>
+  </section>
+
+  <section class="notesSection">
+    <h3>اضغطي على القلوب</h3>
+    <div class="notes" id="notes">
+      <button class="heart-btn" data-msg="وجودك في حياتي ليس صدفة، بل أجمل خطة كتبها القدر 💖🌟… كل سنة وأنتِ بألف خير">❤️</button>
+      <button class="heart-btn" data-msg="كل عام وأنتِ أقرب لقلبي">💖</button>
+      <button class="heart-btn" data-msg="وكل يوم أحبك أكثر مما في الأمس 🥰🎂">🌹</button>
+    </div>
+  </section>
+  <br><br>
+
+  <section class="videoSection">
+ 
+    <div class="videos-wrapper">
+      <video class="greetVideo" controls src="videos/back.mp4">متصفحك لا يدعم عرض الفيديو</video>
+      <video class="greetVideo" controls src="videos/video_2025-10-05_23-16-57.mp4">متصفحك لا يدعم عرض الفيديو</video>
+    </div>
+  </section>
+
+  <section class="gameSection">
+    <h3> جمع القلوب <small id="gameHint">اجمع 6 قلوب</small></h3>
+    <div id="game"></div>
+  </section>
+
+  <div class="surprise">
+    <button class="btn" id="surpriseBtn">اضغطي للمفاجأة النهائية 🎁</button>
+    <div id="surpriseText" style="opacity: 0.9"></div>
+  </div>
+
+  <div style="text-align: center; margin: 30px 0">
+   <button class="back-btn" id="backBtn">⬅️ رجوع للبداية</button>
+
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="modal">
+  <div class="card" id="modalCard"></div>
+</div>
+
+<div id="imageModal">
+  <img id="modalImg" src="">
+</div>
+
+<!-- Audio -->
+<audio id="bgAudio" loop src="audio/Happy birthday (Bulan Sutena cover) lofi remix(MP3_160K).mp3"></audio>
+
+<script>
+const RECIPIENT_NAME = "طماطم";
+const BIRTHDAY = "2025-10-06T00:00:00";
+const GALLERY_IMAGES = [
+  "imag/صورة واتساب بتاريخ 2025-08-31 في 00.35.50_02c4f100.jpg",
+  "imag/photo_2025-09-28_01-31-02.jpg",
+  "imag/photo_2025-10-05_21-39-08.jpg"
+];
+const NOTES = [
+"أنتِ البداية لكل أحلامي 💖، واليوم يومك لنحتفل بعظمة وجودك 🎂✨.",
+  "كل عام وأنتِ أقرب لقلبي",
+  "أنتِ البداية لكل أحلامي 💖",
+  "كل سنة وأنتِ فرحة قلبي الأبدية 🎉❤️"
+];
+
+const loading = document.getElementById("loading");
+const greeting = document.getElementById("greeting");
+const lead = document.getElementById("lead");
+const daysEl = document.getElementById("days");
+const hoursEl = document.getElementById("hours");
+const minutesEl = document.getElementById("minutes");
+const secondsEl = document.getElementById("seconds");
+const bgAudio = document.getElementById("bgAudio");
+const playMusicBtn = document.getElementById("playMusic");
+const gallery = document.getElementById("gallery");
+const modal = document.getElementById("modal");
+const modalCard = document.getElementById("modalCard");
+const openNotesBtn = document.getElementById("openNotes");
+const notesArea = document.getElementById("notes");
+const openVideoBtn = document.getElementById("openVideo");
+const cover = document.getElementById("cover");
+const surpriseBtn = document.getElementById("surpriseBtn");
+const surpriseText = document.getElementById("surpriseText");
+const backBtn = document.getElementById("backBtn");
+const imageModal = document.getElementById("imageModal");
+const modalImg = document.getElementById("modalImg");
+
+function init() {
+  greeting.textContent = `عيد ميلاد سعيد، ${RECIPIENT_NAME}! 🎉`;
+  lead.textContent = `${RECIPIENT_NAME}. الفصعونة`;
+
+  // صورة الغلاف
+  cover.innerHTML = "<img src='imag/photo_2025-10-05_22-40-19.jpg' style='width:100%;height:100%;object-fit:cover;border-radius:16px;'>";
+
+  // معرض الصور
+  gallery.innerHTML = "";
+  GALLERY_IMAGES.forEach((src, i) => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = `photo-${i}`;
+    img.addEventListener("click", () => {
+      modalImg.src = src;
+      imageModal.style.display = "flex";
+    });
+    gallery.appendChild(img);
+  });
+
+  // إغلاق الـ image modal
+  imageModal.addEventListener("click", () => {
+    imageModal.style.display = "none";
+  });
+
+  // رسائل القلوب
+  notesArea.querySelectorAll(".heart-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      modalCard.innerHTML = `<div style='font-size:18px;padding:8px'>${btn.dataset.msg}</div>`;
+      modal.style.display = "flex";
+    });
+  });
+
+  setTimeout(() => { loading.style.display = "none"; }, 1400);
+
+  startCountdown(new Date(BIRTHDAY));
+  startGame();
+}
+
+modal.addEventListener("click", e => { if(e.target===modal) modal.style.display="none"; });
+
+playMusicBtn.addEventListener("click", () => { if(bgAudio.paused) bgAudio.play(); else bgAudio.pause(); });
+openVideoBtn.addEventListener("click", () => {
+  modalCard.innerHTML = `<video controls style='max-width:100%'><source src='videos/video_2025-10-05_22-32-37.mp4' type='video/mp4'>فيديو غير متوفر</video>`;
+  modal.style.display = "flex";
+});
+openNotesBtn.addEventListener("click", () => {
+  const rnd = NOTES[Math.floor(Math.random()*NOTES.length)];
+  modalCard.innerHTML = `<div style='font-size:20px;padding:18px;text-align:center'>${rnd}</div>`;
+  modal.style.display = "flex";
+});
+
+surpriseBtn.addEventListener("click", () => {
+  surpriseText.innerHTML = "🎁 مفاجأة: جهزي حالك لان رح نطلع يعني رح نطلع !";
+  surpriseBtn.disabled = true;
+  setTimeout(() => backBtn.classList.add("show"), 300);
+});
+backBtn.addEventListener("click", () => {
+  // إخفاء محتوى الحاوية
+  document.querySelector(".container").style.display = "none";
+  // عرض شاشة التحميل
+  loading.style.display = "flex";
+  // إعادة تهيئة الصفحة إذا لازم
+  init();
+  backBtn.classList.remove("show");
+});
+
+
+function startCountdown(targetDate) {
+  function getNext(date) {
+    const now = new Date();
+    let t = new Date(date);
+    if(t <= now) t.setFullYear(now.getFullYear()+1);
+    return t;
+  }
+  let next = getNext(targetDate);
+  function tick() {
+    const now = new Date();
+    const diff = next - now;
+    if(diff <= 0) return;
+    const sec = Math.floor(diff/1000);
+    const s = sec%60;
+    const min = Math.floor(sec/60);
+    const m = min%60;
+    const hr = Math.floor(min/60);
+    const h = hr%24;
+    const d = Math.floor(hr/24);
+    daysEl.textContent=d;
+    hoursEl.textContent=h;
+    minutesEl.textContent=m;
+    secondsEl.textContent=s;
+  }
+  tick();
+  setInterval(tick,1000);
+}
+
+function startGame() {
+  const area = document.getElementById("game");
+  area.innerHTML="";
+  let score=0;
+  const target=6;
+  const scoreEl=document.createElement("div");
+  scoreEl.style.marginBottom="8px";
+  scoreEl.textContent=`قلب: ${score}/${target}`;
+  area.appendChild(scoreEl);
+
+  function spawn(){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*90+5+"%";
+    h.style.top=Math.random()*70+20+"%";
+    h.style.background="linear-gradient(180deg,#ff7aa2,#ff5a86)";
+    h.textContent="❤";
+    h.addEventListener("click",()=>{
+      score++;
+      scoreEl.textContent=`قلب: ${score}/${target}`;
+      h.remove();
+      if(score>=target){
+        modalCard.innerHTML=`<div style='padding:18px;text-align:center'><h2>فزت! 🎉</h2><p>رسالة خاصة: أحبك كثيراً، ${RECIPIENT_NAME}.</p></div>`;
+        modal.style.display="flex";
+      }
+    });
+    area.appendChild(h);
+    setTimeout(()=>{ try{h.remove();}catch(e){} },6000);
+  }
+  const spawner=setInterval(spawn,900);
+  setTimeout(()=>clearInterval(spawner),16000);
+}
+
+init();
+</script>
+</body>
+</html>

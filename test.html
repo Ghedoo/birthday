@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Celebration</title>
+<link href="https://fonts.googleapis.com/css?family=Ubuntu:400,300" rel="stylesheet" type="text/css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<style>
+/* --- شاشة التحميل --- */
+.loader-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 480px;
+  height: 480px;
+  z-index: 2;
+  transition: opacity 1.5s ease;
+}
+
+.loader canvas { width: 480px; height: 480px; }
+.loader h1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  line-height: 480px;
+  text-align: center;
+  font-size: 24px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 100;
+}
+.split {
+  position: absolute;
+  width: 100%;
+  height: 50%;
+  left: 0;
+  z-index: 1;
+  transition: transform 2.5s ease-in-out;
+}
+.split.top {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(44,62,80,0.7), rgba(142,68,173,0.5), rgba(142,68,173,0));
+}
+.split.bottom {
+  bottom: 0;
+  background: linear-gradient(to top, rgba(253,121,168,0.7), rgba(250,177,160,0.5), rgba(250,177,160,0));
+}
+.loader-wrapper.hide .loader { opacity: 0; }
+.loader-wrapper.hide .split.top { transform: translateY(-100%); }
+.loader-wrapper.hide .split.bottom { transform: translateY(100%); }
+
+/* --- الصفحة --- */
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; min-height: 100vh;
+  overflow-x: hidden;
+  display: flex; justify-content: center; align-items: center; flex-direction: column;
+  background: linear-gradient(to bottom, rgba(44,62,80,0.9), rgba(142,68,173,0.8));
+  font-family: 'Ubuntu', sans-serif;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  z-index: 2;
+  position: relative;
+  display: none; /* نخفيها بالبداية */
+}
+.title { font-size: 24px; margin-bottom: 20px; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.6); text-align: center; }
+.clock { display: flex; justify-content: center; gap: 10px; }
+.clock div {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  width: clamp(60px, 20vw, 100px);
+  height: clamp(60px, 20vw, 100px);
+  padding: 10px;
+  background: rgba(255,255,255,0.85);
+  box-shadow: 1px 1px 5px rgba(0,0,0,0.4);
+  border-radius: 10px;
+  animation: floatBounce 2s ease-in-out infinite;
+}
+@keyframes floatBounce { 0%,100%{transform:translateY(0);}50%{transform:translateY(-15px);} }
+.clock div span { font-size: clamp(20px,5vw,40px); font-weight:700; }
+.clock div p { font-size: clamp(10px,3vw,14px); }
+#bigNumber {
+  position: fixed; top:50%; left:50%;
+  transform: translate(-50%,-50%) scale(1);
+  font-size: 15vw; font-weight:900; text-align:center;
+  background: linear-gradient(45deg, rgba(142,68,173,0.7), rgba(253,121,168,0.7), rgba(255,255,255,0.3));
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  z-index:2; transition: transform 0.3s ease-in-out; display:none;
+}
+canvas { position: fixed; top:0; left:0; pointer-events: none; }
+</style>
+</head>
+
+<body>
+
+<!-- Loader -->
+<div class="loader-wrapper">
+  <div class="split top"></div>
+  <div class="split bottom"></div>
+  <div class="loader">
+    <canvas id="loader"></canvas>
+    <h1>Loading</h1>
+  </div>
+</div>
+
+<!-- Countdown -->
+<div class="container" id="countdown">
+  <div class="title">THE MOON WILL BE FULL IN:</div>
+  <div class="clock">
+    <div class="days"><span id="days">00</span><p>DAYS</p></div>
+    <div class="hours"><span id="hours">00</span><p>HOURS</p></div>
+    <div class="minutes"><span id="minutes">00</span><p>MINS</p></div>
+    <div class="seconds"><span id="seconds">00</span><p>SECONDS</p></div>
+  </div>
+</div>
+
+<!-- Canvas Effects -->
+<canvas id="balloonsCanvas"></canvas>
+<canvas id="lightCanvas"></canvas>
+<canvas id="sparksCanvas"></canvas>
+
+<!-- Big Number -->
+<div id="bigNumber">10</div>
+
+<script>
+/* --- Loader Heart Animation --- */
+const loaderCanvas = document.getElementById('loader');
+loaderCanvas.width = 480; loaderCanvas.height = 480;
+
+(function Loadr(id){
+  const max_size=25, max_particles=1500, min_vel=40, max_gen=10;
+  const canvas=document.getElementById(id), ctx=canvas.getContext('2d');
+  const width=canvas.width, height=canvas.height;
+  const center_x=width/2, center_y=height/2;
+  let particles=[], last=Date.now(), dt;
+
+  function isInsideHeart(x,y){
+    x = ((x - center_x)/center_x)*3;
+    y = ((y - center_y)/center_y)*-3;
+    const x2=x*x, y2=y*y;
+    return (Math.pow((x2+y2-1),3)-(x2*(y2*y))<0);
+  }
+
+  function random(size,freq){
+    let val=0,iter=freq;
+    do { size/=iter; iter+=freq; val+=size*Math.random(); } while(size>=1);
+    return val;
+  }
+
+  function Particle(){
+    let x=center_x, y=center_y, size=~~random(max_size,2.4);
+    let x_vel=((max_size+min_vel)-size)/2 - Math.random()*((max_size+min_vel)-size);
+    let y_vel=((max_size+min_vel)-size)/2 - Math.random()*((max_size+min_vel)-size);
+    let nx=x, ny=y, r, g, b, a=0.05*size;
+
+    this.draw=function(){
+      r=~~(255*(x/width)); g=~~(255*(1-(y/height))); b=255-r;
+      ctx.fillStyle=`rgba(${r},${g},${b},${a})`;
+      ctx.beginPath(); ctx.arc(x,y,size,0,Math.PI*2,true); ctx.closePath(); ctx.fill();
+    }
+    this.move=function(dt){
+      nx+=x_vel*dt; ny+=y_vel*dt;
+      if(!isInsideHeart(nx,ny)){
+        if(!isInsideHeart(nx,y)){ x_vel*=-1; return; }
+        if(!isInsideHeart(x,ny)){ y_vel*=-1; return; }
+        [x_vel,y_vel]=[-y_vel,-x_vel]; return;
+      }
+      x=nx; y=ny;
+    }
+  }
+
+  function movementTick(){
+    const dead=max_particles-particles.length;
+    for(let i=0;i<dead && i<max_gen;i++) particles.push(new Particle());
+    const now=Date.now(); dt=(now-last)/1000; last=now;
+    particles.forEach(p=>p.move(dt));
+  }
+
+  function tick(){
+    ctx.clearRect(0,0,width,height);
+    particles.forEach(p=>p.draw());
+    requestAnimationFrame(tick);
+  }
+
+  setInterval(movementTick,16);
+  tick();
+})("loader");
+
+/* --- بعد انتهاء Loader --- */
+setTimeout(()=>{
+  document.querySelector('.loader-wrapper').classList.add('hide');
+  const countdownContainer=document.getElementById('countdown');
+  countdownContainer.style.display='flex';
+  startCountdownAndEffects();
+},5000);
+
+/* --- Countdown + Balloons + Sparks + Light Cones --- */
+function startCountdownAndEffects(){
+  const daysEl=document.getElementById("days"),
+        hoursEl=document.getElementById("hours"),
+        minutesEl=document.getElementById("minutes"),
+        secondsEl=document.getElementById("seconds");
+  
+  function setDisplay(sec){
+    daysEl.innerText=String(Math.floor(sec/(24*60*60))).padStart(2,"0");
+    sec%=24*60*60;
+    hoursEl.innerText=String(Math.floor(sec/(60*60))).padStart(2,"0");
+    sec%=60*60;
+    minutesEl.innerText=String(Math.floor(sec/60)).padStart(2,"0");
+    sec%=60;
+    secondsEl.innerText=String(Math.floor(sec)).padStart(2,"0");
+  }
+
+ let nowDate = new Date();
+let target = new Date(nowDate.getTime() + 30 * 1000); // 30 ثانية من الآن
+
+  let totalSeconds=Math.max(0,Math.floor((target-nowDate)/1000));
+  setDisplay(totalSeconds);
+
+const timer = setInterval(() => {
+ if (totalSeconds <= 0) {
+  clearInterval(timer);
+  bigNumberDiv.style.display = 'none';
+  // ننتظر شوي بعد آخر رقم، وبعدين ننتقل
+  setTimeout(() => {
+    window.location.href = "birthday.html";
+  }, 1000);
+  return;
+}
+
+
+  // 👇 هون منضيف الجزء اللي بيشغل العداد الكبير عند 10 ثواني
+  if (totalSeconds === 10) {
+    document.getElementById('countdown').style.display = 'none'; // نخفي العداد الرئيسي
+    const bigNumberDiv = document.getElementById('bigNumber');
+    bigNumberDiv.style.display = 'block'; // نُظهر الرقم الكبير
+    showNextNumber(); // نشغل العد الكبير
+  }
+
+  totalSeconds--;
+  setDisplay(totalSeconds);
+}, 1000);
+
+
+
+  // --- Canvas Setup ---
+  const balloonsCanvas=document.getElementById('balloonsCanvas');
+  const lightCanvas=document.getElementById('lightCanvas');
+  const sparksCanvas=document.getElementById('sparksCanvas');
+  const bCtx=balloonsCanvas.getContext('2d');
+  const lCtx=lightCanvas.getContext('2d');
+  const sCtx=sparksCanvas.getContext('2d');
+
+  function resizeCanvas(){
+    balloonsCanvas.width=lightCanvas.width=sparksCanvas.width=window.innerWidth;
+    balloonsCanvas.height=lightCanvas.height=sparksCanvas.height=window.innerHeight;
+  }
+  resizeCanvas(); window.addEventListener('resize',resizeCanvas);
+
+  // --- Balloons ---
+  let balloons=[]; const colors=['#FF4C4C','#FFB74C','#4CFFB7','#4C6CFF','#FF4CE0'];
+  function random(min,max){ return Math.random()*(max-min)+min; }
+
+  class Balloon{
+    constructor(){ this.reset(); }
+    reset(){ 
+      this.x=random(0,balloonsCanvas.width); 
+      this.y=balloonsCanvas.height+random(20,200); 
+      this.size=random(20,40); 
+      this.color=colors[Math.floor(random(0,colors.length))]; 
+      this.speed=random(50,120)/60;
+    }
+    update(){ this.y-=this.speed; if(this.y+this.size<0)this.reset(); }
+    draw(ctx){
+      ctx.beginPath();
+      ctx.fillStyle=this.color;
+      ctx.ellipse(this.x,this.y,this.size*0.6,this.size,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle=this.color;
+      ctx.beginPath();
+      ctx.moveTo(this.x,this.y+this.size);
+      ctx.lineTo(this.x,this.y+this.size+20);
+      ctx.stroke();
+    }
+  }
+  for(let i=0;i<20;i++) balloons.push(new Balloon());
+  function animateBalloons(){ 
+    bCtx.clearRect(0,0,balloonsCanvas.width,balloonsCanvas.height);
+    balloons.forEach(b=>{ b.update(); b.draw(bCtx); });
+    requestAnimationFrame(animateBalloons);
+  }
+  animateBalloons();
+
+  // --- Light Cones ---
+  class LightCone{
+    constructor(angleOffset,color){ this.angle=angleOffset; this.baseAngle=angleOffset; this.length=lightCanvas.height; this.color=color; }
+    update(){ this.angle=this.baseAngle + Math.sin(Date.now()*0.001 + this.baseAngle*5)*0.5; }
+    draw(ctx){
+      ctx.beginPath();
+      let grad=ctx.createLinearGradient(lightCanvas.width/2,0,lightCanvas.width/2,lightCanvas.height);
+      grad.addColorStop(0,"rgba(255,255,255,0)"); grad.addColorStop(1,this.color);
+      ctx.fillStyle=grad;
+      ctx.moveTo(lightCanvas.width/2,0);
+      ctx.lineTo(lightCanvas.width/2+Math.tan(this.angle)*this.length,this.length);
+      ctx.lineTo(lightCanvas.width/2+Math.tan(this.angle+0.15)*this.length,this.length);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  let cones=[]; 
+  [-0.5,-0.3,-0.1,0.1,0.3,0.5].forEach((a,i)=>cones.push(new LightCone(a, `rgba(${[200,100,255,100,255,255][i]},${[100,200,200,100,255,255][i]},${[255,255,100,150,150,100][i]},0.4)` )));
+  function animateCones(){
+    lCtx.clearRect(0,0,lightCanvas.width,lightCanvas.height);
+    cones.forEach(c=>{ c.update(); c.draw(lCtx); });
+    requestAnimationFrame(animateCones);
+  }
+  animateCones();
+
+  // --- Sparks ---
+  class Spark{
+    constructor(x,y,angle){
+      this.x=x; this.y=y; const speed=Math.random()*3+2;
+      this.vx=Math.cos(angle)*speed; this.vy=Math.sin(angle)*speed;
+      this.life=100; this.size=Math.random()*2+1.5;
+      this.color=`hsl(${Math.random()*360},100%,70%)`;
+    }
+    update(){ this.x+=this.vx; this.y+=this.vy; this.life--; }
+    draw(ctx){ ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fillStyle=this.color; ctx.globalAlpha=Math.max(this.life/100,0); ctx.fill(); ctx.globalAlpha=1; }
+  }
+
+  let sparks=[];
+  const corners=[{x:0,y:0,angleRange:[0,Math.PI/2]},{x:window.innerWidth,y:0,angleRange:[Math.PI/2,Math.PI]},{x:0,y:window.innerHeight,angleRange:[-Math.PI/2,0]},{x:window.innerWidth,y:window.innerHeight,angleRange:[-Math.PI,-Math.PI/2]}];
+
+  function createCornerSparks(){
+    corners.forEach(corner=>{
+      for(let i=0;i<10;i++){ let angle=random(corner.angleRange[0],corner.angleRange[1]); sparks.push(new Spark(corner.x,corner.y,angle)); }
+    });
+  }
+  setInterval(createCornerSparks,80);
+
+  function createRandomSparks(){
+    let x=random(0,window.innerWidth); let y=random(0,window.innerHeight);
+    for(let i=0;i<30;i++){ let angle=random(0,Math.PI*2); sparks.push(new Spark(x,y,angle)); }
+  }
+  setInterval(createRandomSparks,500);
+
+  function animateSparks(){
+    sCtx.clearRect(0,0,sparksCanvas.width,sparksCanvas.height);
+    sparks.forEach((s,i)=>{ s.update(); s.draw(sCtx); if(s.life<=0) sparks.splice(i,1); });
+    requestAnimationFrame(animateSparks);
+  }
+  animateSparks();
+
+  // --- Big Number Countdown ---
+  const bigNumberDiv=document.getElementById('bigNumber');
+  let count=10;
+  function showNextNumber(){
+    if(count<0) return;
+    bigNumberDiv.innerText=count;
+    bigNumberDiv.style.transform="translate(-50%,-50%) scale(1.5)";
+    setTimeout(()=>{ bigNumberDiv.style.transform="translate(-50%,-50%) scale(1)"; },400);
+    count--;
+    setTimeout(showNextNumber,1000);
+  }
+}
+</script>
+</body>
+</html>
+
+
